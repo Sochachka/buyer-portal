@@ -7,8 +7,10 @@ export const stages = {
   },
   matching: {
     label: 'Подбор товаров', badge: 'В работе', title: 'Подбираем товары',
-    action: 'Подобрано 9 из 10 позиций. Уточняем цену и срок отгрузки тройника DN160/110. Пока от вас ничего не требуется.',
-    note: 'В счёте 9 позиций. Когда подберём тройник, сумма может измениться.'
+    action: 'Подобрали 9 из 10 позиций. Уточняем цену и срок отгрузки для ',
+    pendingLink: 'тройника DN160/110',
+    next: '. Пока от вас ничего не требуется.',
+    note: 'В счёте 9 позиций. После подбора тройника сумма может измениться.'
   },
   review: {
     label: 'Согласование', badge: 'Ждём решения', title: 'Проверьте предложение',
@@ -36,6 +38,16 @@ export function snapshot(order, stage) {
 }
 
 const normalize = text => text.toLowerCase().replaceAll('ё', 'е').replace(/[×х]/g, 'x');
+export function byShippingDate(items) {
+  const groups = new Map();
+  for (const item of items) {
+    const eta = item.shippingEta ?? null;
+    if (!groups.has(eta)) groups.set(eta, []);
+    groups.get(eta).push(item);
+  }
+  return groups;
+}
+
 export function filterItems(items, filter, query) {
   const terms = normalize(query.trim()).split(/\s+/);
   return items.filter(item => {
