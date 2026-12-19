@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100">
+<style>.part{display:none}.part:target{display:inline}</style>
+<defs>
+ <linearGradient id="tube" x2="0" y2="1">
+ <stop stop-color="#b8420e"/><stop offset=".08" stop-color="#e66729"/><stop offset=".23" stop-color="#ff9957"/><stop offset=".36" stop-color="#fa8138"/><stop offset=".58" stop-color="#e5601b"/><stop offset=".88" stop-color="#b23a0d"/><stop offset="1" stop-color="#d25920"/>
+ </linearGradient>
+ <linearGradient id="inside" x2="0" y2="1"><stop stop-color="#5a1d0a"/><stop offset="1" stop-color="#b1410d"/></linearGradient>
+ <g id="rim">
+  <path d="M0-17h11a6 17 0 0 1 0 34H0Z" fill="url(#tube)" stroke="#ab491b" stroke-width=".6"/>
+  <ellipse rx="8" ry="17" fill="#ff9750"/>
+  <ellipse rx="6.4" ry="14.8" fill="url(#inside)" stroke="#892d09" stroke-width="1.7"/>
+  <path d="M5-16a8 17 0 0 1 0 32" stroke="#96390e" fill="none" stroke-width="1.2"/>
+ </g>
+ <g id="pipe">
+  <path d="M0-13h66a6 13 0 0 1 0 26H0Z" fill="url(#tube)"/>
+  <path d="M0-15h20a7 15 0 0 1 0 30H0Z" fill="url(#tube)"/>
+  <use xlink:href="#rim"/>
+ </g>
+ <g id="joint">
+  <path d="M0-17h38a9 17 0 0 1 0 34H0Z" fill="url(#tube)"/>
+  <use xlink:href="#rim"/>
+ </g>
+ <g id="bend">
+  <path d="M-23 0H0L19-21" fill="none" stroke="#b8420e" stroke-width="31" stroke-linejoin="round"/>
+  <path d="M-23-4H-3L16-24" fill="none" stroke="#ef6c27" stroke-width="22" stroke-linejoin="round"/>
+  <path d="M-23-9H-6L12-28" fill="none" stroke="#ff9d59" stroke-width="6" stroke-linejoin="round"/>
+  <use xlink:href="#rim" x="-26"/>
+ </g>
+</defs>
+<g id="p1" class="part"><use xlink:href="#pipe" transform="translate(21 68) rotate(-33)"/></g>
+<g id="p2" class="part"><use xlink:href="#pipe" transform="translate(25 66) rotate(-33) scale(.86 1.12)"/></g>
+<g id="p3" class="part"><use xlink:href="#bend" transform="translate(54 60) rotate(-14) scale(1.12)"/></g>
+<g id="p4" class="part" transform="translate(49 61) rotate(-18)">
+ <path d="M-5-40H25V0Q25 16 8 16H-23v-32h18Z" fill="url(#tube)"/>
+ <use xlink:href="#joint" transform="translate(9 -36) rotate(90) scale(.83)"/>
+ <use xlink:href="#rim" x="-23"/>
+</g>
+<g id="p5" class="part" transform="translate(52 57) rotate(-32)">
+ <use xlink:href="#joint" transform="translate(-18 -32) rotate(58) scale(.91)"/>
+ <use xlink:href="#pipe" x="-35"/>
+</g>
+<g id="p6" class="part" transform="translate(50 50) rotate(-32) scale(1.23)">
+ <use xlink:href="#joint" x="-22"/>
+ <use xlink:href="#rim" x="22" transform="scale(-1 1)" opacity=".1"/>
+</g>
+<g id="p7" class="part" transform="translate(48 51) rotate(-25) scale(1.55)">
+ <use xlink:href="#rim" x="-6"/>
+ <ellipse cx="-6" rx="8" ry="17" fill="url(#tube)"/>
+</g>
+<g id="p8" class="part"><use xlink:href="#pipe" transform="translate(21 67) rotate(-33) scale(.96 1.37)"/></g>
+<g id="p9" class="part" transform="translate(50 57) rotate(-22)">
+ <use xlink:href="#pipe" x="-34"/>
+ <rect x="-18" y="-24" width="46" height="44" rx="9" fill="url(#tube)"/>
+ <rect x="-21" y="-30" width="52" height="12" rx="4" fill="#a43713"/>
+ <rect x="-21" y="-34" width="52" height="10" rx="4" fill="#ee702f"/>
+ <rect x="-8" y="-38" width="22" height="8" rx="4" fill="#383843"/>
+</g>
+</svg>

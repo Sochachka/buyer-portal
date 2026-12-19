@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta name="robots" content="noindex">
+  <title>Заявка № 853933 · Снабис</title>
+  <link rel="icon" href="assets/logo.svg">
+  <link rel="preload" href="assets/cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="materials/order.json" as="fetch" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><img src="assets/logo.svg" width="36" height="36" alt="">Снабис</div>
+      <span class="subtitle">Кабинет покупателя</span>
+      <label class="demo">
+        <i data-icon="sliders"></i>Демо<span>-режим</span><i data-icon="down"></i>
+        <select id="demo" aria-label="Демо-режим. Выберите этап заявки">
+          <option value="received">1. Заявка принята</option>
+          <option selected value="matching">2. Подбор товаров</option>
+          <option value="review">3. На согласовании</option>
+          <option value="approved">4. Согласовано</option>
+        </select>
+      </label>
+      <button id="payer" aria-haspopup="dialog" aria-label="Реквизиты покупателя">
+        <span class="avatar">УП</span><span id="company"></span><i data-icon="down"></i>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="loading" role="status">Загружаем заявку…</div>
+    <noscript>Для просмотра заявки включите JavaScript.</noscript>
+    <div id="page" hidden>
+      <div class="title">
+        <h1>Заявка № <span id="number"></span></h1>
+        <button id="copy" aria-label="Скопировать номер заявки" title="Скопировать номер заявки"><i data-icon="copy"></i></button>
+        <span id="badge" class="pill"></span>
+        <button id="details"><i data-icon="company"></i>Реквизиты<span> покупателя</span></button>
+        <button id="print" aria-label="Распечатать заявку" title="Распечатать заявку"><i data-icon="print"></i></button>
+      </div>
+      <div class="summary" aria-live="polite">
+        <section class="progress card">
+          <div class="story">
+            <h2 id="stage"></h2>
+            <p id="action"></p>
+          </div>
+          <ol id="steps" aria-label="Этапы обработки"></ol>
+        </section>
+        <section class="bill card">
+          <div class="bill-label"><h2 id="total-label"></h2><span class="pill" id="payment"></span></div>
+          <strong id="amount"></strong>
+          <p id="note"></p>
+          <a id="download" class="primary" download><i data-icon="download"></i>Скачать счёт<span>PDF</span></a>
+        </section>
+      </div>
+      <section class="positions card" aria-labelledby="list-title">
+        <div class="tools">
+          <h2 id="list-title">Позиции заявки</h2>
+          <div class="filters" role="group" aria-label="Фильтр по статусу">
+            <button data-filter="all" aria-pressed="true">Все <span></span></button>
+            <button data-filter="matched" aria-pressed="false">Подобрано <span></span></button>
+            <button data-filter="pending" aria-pressed="false">В подборе <span></span></button>
+          </div>
+          <label class="search"><i data-icon="search"></i><input id="query" type="search" placeholder="Поиск по товарам" aria-label="Найти по названию или артикулу"></label>
+        </div>
+        <span class="sr" id="results" role="status"></span>
+        <table aria-label="Сопоставление заявки с предложением поставщика">
+          <thead><tr>
+            <th>№</th><th>Ваша заявка</th><th>Товар поставщика</th><th>Кол-во</th><th>Цена за ед.</th><th>Сумма</th>
+            <th><i data-icon="truck"></i>Отгрузка</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div id="empty" hidden><h3>Ничего не найдено</h3><button id="reset">Сбросить поиск и фильтр</button></div>
+        <div class="bottom"><span id="count"></span><strong id="subtotal"></strong></div>
+      </section>
+      <footer><i data-icon="info"></i>Учебная заявка. Реквизиты вымышлены, счёт не предназначен для оплаты.</footer>
+    </div>
+  </main>
+  <dialog aria-labelledby="dialog-title">
+    <div class="dialog-title"><h2 id="dialog-title">Реквизиты покупателя</h2><button id="close" aria-label="Закрыть"><i data-icon="close"></i></button></div>
+    <div id="requisites"></div>
+    <button class="primary" id="copy-data"><i data-icon="copy"></i>Скопировать реквизиты</button>
+    <div class="feedback" role="status"></div>
+  </dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>
