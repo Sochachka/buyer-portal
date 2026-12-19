@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f7fb">
+  <meta name="theme-color" content="#f0f8f5">
   <meta name="robots" content="noindex">
   <title>Заявка № 853933 · Снабис</title>
   <link rel="icon" href="assets/logo.svg">
@@ -36,15 +36,19 @@
     <noscript>Для просмотра заявки включите JavaScript.</noscript>
     <div id="page" hidden>
       <div class="title">
-        <h1>Заявка № <span id="number"></span></h1>
-        <button id="copy" aria-label="Скопировать номер заявки" title="Скопировать номер заявки"><i data-icon="copy"></i></button>
+        <div class="identity">
+          <h1>Заявка № <span id="number"></span></h1>
+          <button id="copy" aria-label="Скопировать номер заявки" title="Скопировать номер заявки"><i data-icon="copy"></i></button>
+        </div>
         <span id="badge" class="pill"></span>
+        <button id="shipping" aria-haspopup="dialog"><i data-icon="truck"></i>Сроки<span> отгрузки</span></button>
         <button id="details"><i data-icon="company"></i>Реквизиты<span> покупателя</span></button>
         <button id="print" aria-label="Распечатать заявку" title="Распечатать заявку"><i data-icon="print"></i></button>
       </div>
       <div class="summary" aria-live="polite">
         <section class="progress card">
           <div class="story">
+            <div class="eyebrow"><span id="step-count"></span><span class="rule"></span>Обработка заявки</div>
             <h2 id="stage"></h2>
             <p id="action"></p>
           </div>
@@ -54,6 +58,7 @@
           <div class="bill-label"><h2 id="total-label"></h2><span class="pill" id="payment"></span></div>
           <strong id="amount"></strong>
           <p id="note"></p>
+          <div class="perforation" aria-hidden="true"></div>
           <a id="download" class="primary" download><i data-icon="download"></i>Скачать счёт<span>PDF</span></a>
         </section>
       </div>
@@ -68,6 +73,7 @@
           <label class="search"><i data-icon="search"></i><input id="query" type="search" placeholder="Поиск по товарам" aria-label="Найти по названию или артикулу"></label>
         </div>
         <span class="sr" id="results" role="status"></span>
+        <button id="clear-eta" hidden title="Сбросить фильтр по сроку"><i data-icon="truck"></i><span></span><i data-icon="close"></i></button>
         <table aria-label="Сопоставление заявки с предложением поставщика">
           <thead><tr>
             <th>№</th><th>Ваша заявка</th><th>Товар поставщика</th><th>Кол-во</th><th>Цена за ед.</th><th>Сумма</th>
@@ -81,7 +87,13 @@
       <footer><i data-icon="info"></i>Учебная заявка. Реквизиты вымышлены, счёт не предназначен для оплаты.</footer>
     </div>
   </main>
-  <dialog aria-labelledby="dialog-title">
+  <dialog id="schedule" aria-labelledby="schedule-title">
+    <div class="dialog-title"><h2 id="schedule-title">Когда отгрузим товары</h2><button class="dismiss" aria-label="Закрыть"><i data-icon="close"></i></button></div>
+    <p>Сроки указаны в рабочих днях после оплаты. Время доставки до вас сюда не входит.</p>
+    <div id="groups"></div>
+    <small>Выберите срок, чтобы увидеть товары в заявке.</small>
+  </dialog>
+  <dialog id="buyer" aria-labelledby="dialog-title">
     <div class="dialog-title"><h2 id="dialog-title">Реквизиты покупателя</h2><button id="close" aria-label="Закрыть"><i data-icon="close"></i></button></div>
     <div id="requisites"></div>
     <button class="primary" id="copy-data"><i data-icon="copy"></i>Скопировать реквизиты</button>
