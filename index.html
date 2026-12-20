@@ -9,8 +9,8 @@
   <link rel="icon" href="assets/logo.svg">
   <link rel="preload" href="assets/cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="materials/order.json" as="fetch" crossorigin>
-  <link rel="stylesheet" href="styles.css">
-  <script type="module" src="app.js"></script>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script type="module" src="app.js?v=3"></script>
 </head>
 <body>
   <header>
@@ -40,36 +40,40 @@
           <h1>Заявка № <span id="number"></span></h1>
           <button id="copy" aria-label="Скопировать номер заявки" title="Скопировать номер заявки"><i data-icon="copy"></i></button>
         </div>
-        <span id="badge" class="pill"></span>
-        <button id="shipping" aria-haspopup="dialog"><i data-icon="truck"></i>Сроки<span> отгрузки</span></button>
-        <button id="details"><i data-icon="company"></i>Реквизиты<span> покупателя</span></button>
+        <button id="details"><i data-icon="company"></i><span id="buyer-name"></span><span class="desktop">Реквизиты покупателя</span><i data-icon="right"></i></button>
         <button id="print" aria-label="Распечатать заявку" title="Распечатать заявку"><i data-icon="print"></i></button>
       </div>
-      <div class="summary" aria-live="polite">
-        <section class="progress card">
+      <div class="summary card" aria-live="polite">
+        <section class="progress" aria-labelledby="stage">
           <div class="story">
-            <div class="eyebrow"><span id="step-count"></span><span class="rule"></span>Обработка заявки</div>
+            <img id="friend" alt="" width="90" height="81">
             <h2 id="stage"></h2>
             <p id="action"></p>
           </div>
-          <ol id="steps" aria-label="Этапы обработки"></ol>
+          <div class="shortcuts">
+            <button id="history" aria-haspopup="dialog"><i data-icon="history"></i>Этапы заявки</button>
+            <button id="shipping" aria-haspopup="dialog"><i data-icon="truck"></i>Сроки отгрузки</button>
+          </div>
         </section>
-        <section class="bill card">
-          <div class="bill-label"><h2 id="total-label"></h2><span class="pill" id="payment"></span></div>
+        <section class="bill" aria-labelledby="total-label">
+          <div class="bill-label"><h2 id="total-label"></h2><span id="payment"></span></div>
           <strong id="amount"></strong>
           <p id="note"></p>
-          <div class="perforation" aria-hidden="true"></div>
-          <a id="download" class="primary" download><i data-icon="download"></i>Скачать счёт<span>PDF</span></a>
+          <div id="documents">
+            <a id="download" class="primary" download><i data-icon="download"></i>Скачать счёт<span>PDF</span></a>
+            <a id="preview" target="_blank" rel="noopener" aria-label="Открыть счёт в новой вкладке" title="Открыть счёт в новой вкладке"><i data-icon="eye"></i></a>
+          </div>
         </section>
       </div>
       <section class="positions card" aria-labelledby="list-title">
         <div class="tools">
-          <h2 id="list-title">Позиции заявки</h2>
+          <h2 id="list-title">Товары</h2>
           <div class="filters" role="group" aria-label="Фильтр по статусу">
             <button data-filter="all" aria-pressed="true">Все <span></span></button>
             <button data-filter="matched" aria-pressed="false">Подобрано <span></span></button>
             <button data-filter="pending" aria-pressed="false">В подборе <span></span></button>
           </div>
+          <button id="find" aria-label="Поиск по товарам" aria-controls="query" aria-expanded="false"><i data-icon="search"></i></button>
           <label class="search"><i data-icon="search"></i><input id="query" type="search" placeholder="Поиск по товарам" aria-label="Найти по названию или артикулу"></label>
         </div>
         <span class="sr" id="results" role="status"></span>
@@ -87,6 +91,10 @@
       <footer><i data-icon="info"></i>Учебная заявка. Реквизиты вымышлены, счёт не предназначен для оплаты.</footer>
     </div>
   </main>
+  <dialog id="timeline" aria-labelledby="history-title">
+    <div class="dialog-title"><h2 id="history-title">Этапы заявки</h2><button class="dismiss" aria-label="Закрыть"><i data-icon="close"></i></button></div>
+    <ol id="steps"></ol>
+  </dialog>
   <dialog id="schedule" aria-labelledby="schedule-title">
     <div class="dialog-title"><h2 id="schedule-title">Когда отгрузим товары</h2><button class="dismiss" aria-label="Закрыть"><i data-icon="close"></i></button></div>
     <p>Сроки указаны в рабочих днях после оплаты. Время доставки до вас сюда не входит.</p>
