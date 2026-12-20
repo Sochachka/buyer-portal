@@ -1,10 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { filterItems, money, snapshot, stages, byShippingDate } from './docs/order.js';
+import { filterItems, money, snapshot, stages, byShippingDate, checkOrder } from './docs/order.js';
 
 const order = JSON.parse(readFileSync(new URL('./docs/materials/order.json', import.meta.url)));
 const current = snapshot(order, 'matching');
+
+test('Противоречивые данные не проходят проверку перед показом счёта', () => {
+  assert.equal(checkOrder(order), true);
+  assert.equal(checkOrder({...order, totalKopecks: 0}), false);
+  const changed = structuredClone(order);
+  changed.items[0].quantity++;
+  assert.equal(checkOrder(changed), false);
+  const duplicate = structuredClone(order);
+  duplicate.items[1].id = duplicate.items[0].id;
+  assert.equal(checkOrder(duplicate), false);
+});
 
 test('Отгрузка разделена по срокам, позиция без срока учтена отдельно', () => {
   const groups = byShippingDate(order.items);

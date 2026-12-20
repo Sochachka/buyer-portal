@@ -1,5 +1,5 @@
-import {stages, snapshot, filterItems, money, byShippingDate} from './order.js';
-import {icon} from './icons.js';
+import {stages, snapshot, filterItems, money, byShippingDate, checkOrder} from './order.js?v=3';
+import {icon} from './icons.js?v=3';
 
 const $ = selector => document.querySelector(selector);
 const filters = [...document.querySelectorAll('[data-filter]')];
@@ -15,10 +15,7 @@ function renderStage() {
   const stage = stages[key];
   view = snapshot(order, key);
   const index = Object.keys(stages).indexOf(key);
-  $('#badge').textContent = stage.badge;
-  $('#badge').dataset.stage = key;
-  const step = n => String(n).padStart(2, '0');
-  $('#step-count').textContent = step(index + 1) + ' / ' + step(Object.keys(stages).length);
+  $('#friend').src = 'assets/parcel-friend.svg#' + key;
   $('#stage').textContent = stage.title;
   $('#action').textContent = stage.action;
   if (stage.pendingLink) {
@@ -46,24 +43,21 @@ function renderStage() {
     };
     $('#action').append(agree);
   }
-  $('#steps').innerHTML = Object.values(stages).map(({label}, i) => {
-    const done = i < index || key === 'approved';
-    return `<li class="${done ? 'done' : ''}" ${i === index ? 'aria-current="step"' : ''}>
-      <span class="marker">${done ? icon('check') : ''}</span>
-      ${done ? '<span class="sr">Пройден этап </span>' : ''}${label}</li>`;
-  }).join('');
-
+  renderHistory(index);
   const waiting = view.total === null;
   $('#shipping').hidden = waiting;
-  $('#total-label').textContent = index < 2 ? 'Предварительная сумма' : 'Сумма по счёту';
-  $('#payment').textContent = waiting ? 'Нет счёта' : order.paymentStatus === 'unpaid' ? 'Не оплачен' : 'Оплачен';
+  $('#total-label').textContent = waiting ? 'Стоимость' : key === 'matching' ? 'Предварительно' : 'Сумма по счёту';
+  $('#payment').textContent = waiting ? 'Счёт не выставлен' :
+    order.paymentStatus === 'unpaid' ? 'Счёт не оплачен' : 'Счёт оплачен';
   $('#amount').textContent = waiting ? 'Уточняем' : money(view.total);
   $('#note').textContent = stage.note;
   const download = $('#download');
   download.hidden = waiting;
-  $('.perforation').hidden = waiting;
-  if (waiting) download.removeAttribute('href');
-  else download.href = './materials/' + order.invoice.filename;
+  $('#documents').hidden = waiting;
+  for (const link of [download, $('#preview')]) {
+    if (waiting) link.removeAttribute('href');
+    else link.href = './materials/' + order.invoice.filename;
+  }
   download.download = order.invoice.filename;
   download.title = 'Учебный счёт № ' + order.invoice.number + '. Не для оплаты';
   filters.forEach(button => {
@@ -71,8 +65,24 @@ function renderStage() {
     button.querySelector('span').textContent = state === 'all' ? view.items.length : view[state];
     button.disabled = state !== 'all' && !view[state];
   });
-  filters[2].firstChild.textContent = index < 2 ? 'В подборе ' : 'Отдельно ';
+  filters[2].firstChild.textContent = key === 'received' ? 'Ожидают ' : 'В подборе ';
   reset();
+}
+
+function renderHistory(index) {
+  const steps = Object.values(stages).map((stage, i) => {
+    const item = document.createElement('li');
+    if (i === index) item.setAttribute('aria-current', 'step');
+    const label = document.createElement('small');
+    label.textContent = i < index ? 'Пройдено' : i === index ? 'Сейчас' : 'Далее';
+    const title = document.createElement('strong');
+    title.textContent = stage.label;
+    const desc = document.createElement('p');
+    desc.textContent = stage.description;
+    item.append(label, title, desc);
+    return item;
+  });
+  $('#steps').replaceChildren(...steps);
 }
 
 // Обе подписи и все числа в строке относятся к одному id из заявки.
@@ -87,7 +97,12 @@ function row(item) {
     return td;
   }
   cell('id', item.id);
+  tr.dataset.id = item.id;
   const client = cell('client', item.clientName.replace(/(\d) м$/u, '$1\u00a0м'));
+  const source = document.createElement('span');
+  source.className = 'source';
+  source.textContent = 'В заявке · № ' + item.id;
+  client.prepend(source);
   client.insertAdjacentHTML('beforeend', icon('arrow'));
   const supplier = cell('supplier', '');
   if (matched) {
@@ -157,7 +172,10 @@ function renderTable() {
   $('#rows').replaceChildren(...visible.map(row));
   $('#empty').hidden = visible.length > 0;
   $('#results').textContent = $('#count').textContent = 'Показано ' + visible.length + ' из ' + view.items.length;
-  $('#subtotal').textContent = view.total == null ? '' : 'Итого по заявке за ' + view.matched + ' позиций   ' + money(view.total);
+  const priced = visible.filter(item => item.lineTotalKopecks != null);
+  const total = priced.reduce((sum, item) => sum + item.lineTotalKopecks, 0);
+  const title = visible.length === view.items.length ? 'Итого по заявке' : 'В выборке';
+  $('#subtotal').textContent = priced.length ? title + '   ' + money(total) : '';
 }
 
 function reset() {
@@ -181,7 +199,7 @@ async function copy(text) {
 
 function setup() {
   const {name, inn, kpp, address, email} = order.payer;
-  $('#company').textContent = name;
+  $('#buyer-name').textContent = $('#company').textContent = name;
   $('#number').textContent = order.number;
   const fields = [['Плательщик', name], ['ИНН', inn], ['КПП', kpp], ['Адрес', address], ['Эл. почта', email]];
   fields.forEach(([label, value]) => {
@@ -197,14 +215,16 @@ function setup() {
     reset();
     filters[0].focus({preventScroll: true});
   };
-  $('.dismiss').onclick = () => schedule.close();
-  $('#close').onclick = () => dialog.close();
-  dialog.onclick = schedule.onclick = event => {
-    const modal = event.currentTarget;
-    const box = modal.getBoundingClientRect();
-    if (event.clientX < box.left || event.clientX > box.right ||
-        event.clientY < box.top || event.clientY > box.bottom) modal.close();
-  };
+  $('#history').onclick = () => $('#timeline').showModal();
+  document.querySelectorAll('dialog').forEach(modal => {
+    modal.querySelector('.dialog-title button').onclick = () => modal.close();
+    modal.onclick = event => {
+      if (event.target !== modal) return;
+      const box = modal.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right ||
+          event.clientY < box.top || event.clientY > box.bottom) modal.close();
+    };
+  });
   $('#copy-data').onclick = () => copy(fields.map(pair => pair.join(': ')).join('\n'));
   $('#copy').onclick = () => copy(order.number);
   $('#print').onclick = () => window.print();
@@ -213,6 +233,17 @@ function setup() {
     $('#empty').hidden = true;
   });
   window.addEventListener('afterprint', renderTable);
+  $('#find').onclick = () => {
+    const open = $('.tools').classList.toggle('searching');
+    $('#find').setAttribute('aria-expanded', open);
+    $('#find').setAttribute('aria-label', open ? 'Закрыть поиск' : 'Поиск по товарам');
+    $('#find').innerHTML = icon(open ? 'close' : 'search');
+    if (open) $('#query').focus();
+    else {
+      $('#query').value = '';
+      renderTable();
+    }
+  };
   $('#query').oninput = renderTable;
   $('#reset').onclick = reset;
   demo.onchange = renderStage;
@@ -224,13 +255,20 @@ function setup() {
   renderStage();
   $('#loading').hidden = true;
   $('#page').hidden = false;
+  $('#payer').disabled = demo.disabled = false;
 }
 
+$('#payer').disabled = demo.disabled = true;
 try {
   const response = await fetch('./materials/order.json');
   if (!response.ok) throw new Error('HTTP ' + response.status);
   order = await response.json();
-  setup();
+  if (!checkOrder(order)) {
+    $('#loading').innerHTML = 'Данные заявки и итог не совпадают. <button>Обновить заявку</button>';
+    $('#loading button').onclick = () => location.reload();
+  } else {
+    setup();
+  }
 } catch (error) {
   console.error(error);
   $('#loading').innerHTML = 'Не удалось загрузить заявку. <button>Попробовать снова</button>';

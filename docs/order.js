@@ -1,28 +1,50 @@
-// Демо-снимки используют только цены из исходного предложения.
+// Промежуточные стадии моделируют работу над тем же набором товаров.
 export const stages = {
   received: {
-    label: 'Принята', badge: 'Принята', title: 'Получили вашу заявку',
-    action: 'Проверяем список из 10 позиций. Затем начнём подбор у поставщиков. От вас пока ничего не требуется.',
-    note: 'Сумму и счёт покажем после подбора товаров.'
+    label: 'Заявка принята', title: 'Получили вашу заявку',
+    description: 'Проверка наименований и количества.',
+    action: 'Все 10 позиций у нас. Дальше проверим цены и наличие у поставщиков. От вас пока ничего не требуется.',
+    note: 'Счёт появится, когда будут известны цены.'
   },
   matching: {
-    label: 'Подбор товаров', badge: 'В работе', title: 'Подбираем товары',
-    action: 'Подобрали 9 из 10 позиций. Уточняем цену и срок отгрузки для ',
-    pendingLink: 'тройника DN160/110',
-    next: '. Пока от вас ничего не требуется.',
-    note: 'В счёте 9 позиций. После подбора тройника сумма может измениться.'
+    label: 'Подбор товаров', title: 'Подобрали 9 из 10 позиций',
+    description: 'Уточнение цен и сроков у поставщиков.',
+    action: 'Ещё ищем ',
+    pendingLink: 'тройник DN160/110',
+    next: '. Когда предложение будет готово, вы сможете его проверить. Пока ничего делать не нужно.',
+    note: 'В счёте 9 позиций. Итог может измениться.'
   },
   review: {
-    label: 'Согласование', badge: 'Ждём решения', title: 'Проверьте предложение',
-    action: 'Сверьте товары, цены и сроки. Можно согласовать 9 позиций, пока мы ищем тройник отдельно.',
+    label: 'Проверка предложения', title: 'Всё ли вам подходит?',
+    description: 'Ваше решение по товарам, ценам и срокам.',
+    action: 'Сверьте 9 товаров с вашей заявкой. Их можно согласовать сейчас, а тройник мы предложим отдельно.',
     note: 'В счёте 9 позиций. Тройник в сумму не входит.'
   },
   approved: {
-    label: 'Согласовано', badge: 'Согласовано', title: 'Предложение согласовано',
-    action: 'Вы согласовали 9 позиций. Отгрузим их после оплаты. Тройник предложим отдельно.',
-    note: 'За 9 согласованных позиций. Счёт учебный, оплачивать его не нужно.'
+    label: 'Предложение согласовано', title: 'Согласованы 9 позиций',
+    description: 'Состав заказа подтверждён. Отгрузка после оплаты.',
+    action: 'Эти товары отгрузим после оплаты. Тройник предложим отдельно. Учебный счёт оплачивать не нужно.',
+    note: 'В счёте только согласованные товары.'
   }
 };
+
+// Сверяем предложение со сводкой до показа цен и ссылки на счёт.
+export function checkOrder(order) {
+  const {items, totalCount, processedCount, totalKopecks} = order;
+  const matched = items.filter(item => item.status === 'matched');
+  if (items.length !== totalCount || new Set(items.map(item => item.id)).size !== totalCount ||
+      matched.length !== processedCount) return false;
+  if (!items.every(item => {
+    if (item.quantity <= 0 || !Number.isFinite(item.quantity)) return false;
+    if (item.status === 'pending') {
+      return item.unitPriceKopecks == null && item.lineTotalKopecks == null;
+    }
+    return item.status === 'matched' && !!item.supplierName &&
+      Number.isSafeInteger(item.unitPriceKopecks) && item.unitPriceKopecks >= 0 &&
+      item.quantity * item.unitPriceKopecks === item.lineTotalKopecks;
+  })) return false;
+  return matched.reduce((sum, item) => sum + item.lineTotalKopecks, 0) === totalKopecks;
+}
 
 export function snapshot(order, stage) {
   const items = stage === 'received'
